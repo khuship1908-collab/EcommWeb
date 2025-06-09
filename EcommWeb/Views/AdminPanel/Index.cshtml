@@ -1,0 +1,133 @@
+﻿@model IEnumerable<ProductListViewModel>
+
+@{
+    ViewData["Title"] = "Product List";
+}
+
+<h3 class="text-center text-primary mb-4">Welcome, Admin!</h3>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+<div class="d-flex justify-content-end align-items-center gap-3 mb-3">
+    <a asp-controller="AdminPanel" asp-action="AllOrders" class="nav-link">
+        <i class="bi bi-receipt"></i> Manage Orders
+    </a>
+    <a class="btn btn-success" asp-controller="Product" asp-action="Upsert">
+        <i class="bi bi-plus-circle"></i> Add Product
+    </a>
+</div>
+
+<!-- Filter Section -->
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-2 align-items-center">
+            @{
+                var selectedCategoryId = Context.Request.Query["categoryId"].ToString();
+                var selectedBrandId = Context.Request.Query["brandId"].ToString();
+            }
+            <div class="col-md-2">
+                <select id="categoryDropdown" name="categoryId" class="form-select">
+                    <option value="">Select Category</option>
+                    @foreach (var category in ViewBag.Categories as IEnumerable<SelectListItem>)
+                    {
+                        <option value="@category.Value" selected="@(category.Selected ? "selected" : null)">
+                            @category.Text
+                        </option>
+                    }
+                </select>
+            </div>
+
+            <div class="col-md-2">
+                <select id="brandDropdown" name="brandId" class="form-select">
+                    <option value="">All Brands</option>
+                    @foreach (var brand in ViewBag.Brands as IEnumerable<SelectListItem>)
+                    {
+                        <option value="@brand.Value" selected="@(brand.Selected ? "selected" : null)">
+                            @brand.Text
+                        </option>
+                    }
+                </select>
+            </div>
+
+            <div class="col-md-2">
+                <input type="number" name="minPrice" class="form-control" placeholder="Min Price" value="@Context.Request.Query["minPrice"]" />
+            </div>
+            <div class="col-md-2">
+                <input type="number" name="maxPrice" class="form-control" placeholder="Max Price" value="@Context.Request.Query["maxPrice"]" />
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-outline-primary w-100">Filter</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Product List Partial -->
+<h4 class="text-center mb-4">Product List</h4>
+
+@await Html.PartialAsync("_ProductListPartial", Model)
+
+
+<!-- Pagination -->
+@if (((int)(ViewBag.TotalPages ?? 0)) > 1)
+{
+    <nav class="mt-4">
+        <ul class="pagination justify-content-center">
+            <li class="page-item @(((int)(ViewBag.CurrentPage ?? 1)) <= 1 ? "disabled" : "")">
+                <a class="page-link" asp-action="Index" asp-route-page="@(((int)(ViewBag.CurrentPage ?? 1)) - 1)" asp-route-categoryId="@Context.Request.Query["categoryId"]" asp-route-brandId="@Context.Request.Query["brandId"]" asp-route-minPrice="@Context.Request.Query["minPrice"]" asp-route-maxPrice="@Context.Request.Query["maxPrice"]">Previous</a>
+            </li>
+
+            @for (int i = 1; i <= (int)(ViewBag.TotalPages ?? 1); i++)
+            {
+                <li class="page-item @(i == (int)(ViewBag.CurrentPage ?? 1) ? "active" : "")">
+                    <a class="page-link" asp-action="Index" asp-route-page="@i" asp-route-categoryId="@Context.Request.Query["categoryId"]" asp-route-brandId="@Context.Request.Query["brandId"]" asp-route-minPrice="@Context.Request.Query["minPrice"]" asp-route-maxPrice="@Context.Request.Query["maxPrice"]">@i</a>
+                </li>
+            }
+
+            <li class="page-item @(((int)(ViewBag.CurrentPage ?? 1)) >= (int)(ViewBag.TotalPages ?? 1) ? "disabled" : "")">
+                <a class="page-link" asp-action="Index" asp-route-page="@(((int)(ViewBag.CurrentPage ?? 1)) + 1)" asp-route-categoryId="@Context.Request.Query["categoryId"]" asp-route-brandId="@Context.Request.Query["brandId"]" asp-route-minPrice="@Context.Request.Query["minPrice"]" asp-route-maxPrice="@Context.Request.Query["maxPrice"]">Next</a>
+            </li>
+        </ul>
+    </nav>
+}
+@* <p>CurrentPage: @(ViewBag.CurrentPage ?? 0)</p>
+<p>TotalPages: @(ViewBag.TotalPages ?? 0)</p>
+ *@
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" />
+
+@section Scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+        $('#categoryDropdown').change(function () {
+            var categoryId = $(this).val();
+
+            if (!categoryId) {
+                // Reset brands dropdown
+                $('#brandDropdown').html('<option value="">All Brands</option>');
+                return;
+            }
+
+            $.ajax({
+                url: '/AdminPanel/GetBrandsByCategory',
+                type: 'GET',
+                data: { categoryId: categoryId },
+                success: function (data) {
+                    var brandOptions = '<option value="">All Brands</option>';
+                    data.forEach(function (brand) {
+                        brandOptions += '<option value="' + brand.brandId + '">' + brand.brand_Name + '</option>';
+                    });
+                    $('#brandDropdown').html(brandOptions);
+                },
+                error: function () {
+                    $('#brandDropdown').html('<option value="">Error loading brands</option>');
+                }
+            });
+        });
+    </script>
+}

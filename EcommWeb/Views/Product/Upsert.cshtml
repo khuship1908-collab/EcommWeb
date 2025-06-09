@@ -1,0 +1,116 @@
+﻿@model ProductViewModel
+@{
+    ViewData["Title"] = Model.Product.Id == 0 ? "Add Product" : "Edit Product";
+    var isEdit = Model.Product.Id != 0;
+}
+
+<div class="container mt-4">
+    <div class="card shadow-sm">
+        <div class="card-header @(isEdit ? "bg-warning text-dark" : "bg-primary text-white")">
+            <h4 class="mb-0">@ViewData["Title"]</h4>
+        </div>
+        <div class="card-body">
+            <form asp-action="Upsert" method="post" enctype="multipart/form-data" asp-controller="Product">
+                <input type="hidden" asp-for="Product.Id" />
+                <input type="hidden" asp-for="Product.ImageUrl" />
+
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label asp-for="Product.Name" class="form-label">Name</label>
+                        <input asp-for="Product.Name" class="form-control" />
+                        <span asp-validation-for="Product.Name" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="Product.Price" class="form-label">Price</label>
+                        <input asp-for="Product.Price" class="form-control" type="number" step="0.01" min="0" />
+                        <span asp-validation-for="Product.Price" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Product.Description" class="form-label">Description</label>
+                    <textarea asp-for="Product.Description" class="form-control" rows="4"></textarea>
+                    <span asp-validation-for="Product.Description" class="text-danger"></span>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label asp-for="Product.CategoryId" class="form-label">Category</label>
+                        <select asp-for="Product.CategoryId" asp-items="Model.Categories" class="form-select" id="CategoryDropdown">
+                            <option value="">-- Select Category --</option>
+                        </select>
+                        <span asp-validation-for="Product.CategoryId" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="Product.BrandId" class="form-label">Brand</label>
+                        <select asp-for="Product.BrandId" asp-items="Model.Brands" class="form-select" id="BrandDropdown">
+                            <option value="">-- Select Brand --</option>
+                        </select>
+                        <span asp-validation-for="Product.BrandId" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label asp-for="Product.Stock" class="form-label">Stock Quantity</label>
+                        <input asp-for="Product.Stock" class="form-control" type="number" min="0" />
+                        <span asp-validation-for="Product.Stock" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">@(isEdit ? "Change Image" : "Upload Image")</label>
+                        <input type="file" name="ImageFile" class="form-control" accept="image/*" />
+                        @if (!isEdit)
+                        {
+                            <span asp-validation-for="ImageFile" class="text-danger"></span>
+                        }
+                    </div>
+                </div>
+
+                @if (isEdit && !string.IsNullOrEmpty(Model.Product.ImageUrl))
+                {
+                    <div class="mb-3">
+                        <label class="form-label">Current Image</label><br />
+                        <img src="@Model.Product.ImageUrl" alt="Product Image" class="img-thumbnail" style="height: 100px;" />
+                    </div>
+                }
+
+                <div class="text-end">
+                    <button type="submit" class="btn btn-success px-4">@(isEdit ? "Update" : "Add")</button>
+                    <a asp-action="Index" asp-controller="AdminPanel" class="btn btn-secondary">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            $('#CategoryDropdown').change(function () {
+                var categoryId = $(this).val();
+                $('#BrandDropdown').empty().append('<option>-- Loading --</option>');
+
+                if (categoryId) {
+                    $.ajax({
+                        url: '/Product/GetBrands?categoryId=' + categoryId,
+                        type: 'GET',
+                        success: function (data) {
+                            $('#BrandDropdown').empty().append('<option value="">-- Select Brand --</option>');
+                            $.each(data, function (i, brand) {
+                                $('#BrandDropdown').append('<option value="' + brand.id + '">' + brand.name + '</option>');
+                            });
+                        },
+                        error: function () {
+                            $('#BrandDropdown').empty().append('<option>Error loading</option>');
+                        }
+                    });
+                } else {
+                    $('#BrandDropdown').empty().append('<option value="">-- Select Brand --</option>');
+                }
+            });
+        });
+    </script>
+<partial name="_ValidationScriptsPartial" />
+}
+

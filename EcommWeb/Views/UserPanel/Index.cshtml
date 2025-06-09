@@ -1,0 +1,95 @@
+﻿@model IEnumerable<ProductListViewModel>
+<style>
+    body {
+        background-color: #f8f9fa; /* light gray background */
+        min-height: 100vh;
+        padding: 2rem 1rem;
+    }
+</style>
+@{
+    ViewData["Title"] = "User Panel";
+}
+
+<!-- Alerts -->
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show mt-3" role="alert">
+        ❌ @TempData["Error"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+@if (TempData["Message"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show mt-3" role="alert">
+        ✅ @TempData["Message"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<!-- Page Title -->
+<h2 class="mb-4 text-center fw-bold text-primary">🛍️ Welcome to Ecom-Products</h2>
+
+<!-- Cart Button -->
+<div class="d-flex justify-content-end mb-4">
+    <a class="btn btn-outline-success" asp-controller="UserPanel" asp-action="ViewCart">
+        🛒 View Cart
+    </a>
+</div>
+
+<!-- Products Grid -->
+@if (Model != null && Model.Any())
+{
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 g-4">
+        @foreach (var item in Model)
+        {
+            <div class="col d-flex">
+                <div class="card shadow-sm border-0 w-100 d-flex flex-column">
+                    <img src="@(string.IsNullOrEmpty(item.ImageUrl) ? "/images/default.png" : item.ImageUrl)"
+                         class="card-img-top img-fluid"
+                         alt="@item.Name"
+                         style="height: 200px; object-fit: fill;" />
+
+                    <div class="card-body d-flex flex-column">
+                        <h5 class="card-title text-truncate mb-2" title="@item.Name">📦 @item.Name</h5>
+
+                      
+
+                        <p class="fw-semibold text-primary mb-2">
+                             @item.Price.ToString("C")
+                        </p>
+
+                        <div class="mb-2 small">
+                            <span class="badge bg-secondary me-1">🏷️ @item.CategoryName</span>
+                            <span class="badge bg-dark">🏭 @item.BrandName</span>
+                        </div>
+
+                        <p class="mb-3 ">
+                            <span class="position-absolute top-0 start-0 badge rounded-pill m-2 @(item.Stock > 0 ? "bg-success" : "bg-danger")">
+                                @(item.Stock > 0 ? $"{item.Stock} In Stock" : "Out of Stock")
+                            </span>
+                        </p>
+
+
+                        <form asp-controller="UserPanel"
+                              asp-action="AddToCart"
+                              method="post"
+                              class="mt-auto">
+                            <input type="hidden" name="productId" value="@item.Id" />
+                            <button type="submit"
+                                    class="btn btn-outline-warning w-100"
+                            @(item.Stock == 0 ? "disabled" : "")>
+                                ➕ Add to Cart
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+else
+{
+    <div class="alert alert-info text-center mt-5" role="alert">
+        📭 No products available at the moment.
+    </div>
+}

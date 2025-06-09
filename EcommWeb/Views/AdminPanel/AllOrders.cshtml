@@ -1,0 +1,63 @@
+﻿@model List<EcommWeb.Models.Order>
+
+<h2>All Orders</h2>
+
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>Order ID</th>
+            <th>User</th>
+            <th>Order Date</th>
+            <th>Total</th>
+            <th>Details</th>  <!-- You had this, so add a cell for it -->
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var order in Model)
+        {
+            <tr style="cursor:pointer;" data-bs-toggle="collapse" data-bs-target="#items-@order.Id" aria-expanded="false" aria-controls="items-@order.Id">
+                <td>@order.Id</td>
+                <td>@order.User?.UserName</td>
+                <td>@order.OrderDate.ToString("yyyy-MM-dd")</td>
+                <td>@order.TotalAmount.ToString("C")</td>
+                <td>
+                    <button class="btn btn-sm btn-primary" type="button" aria-expanded="false" aria-controls="items-@order.Id">
+                        View
+                    </button>
+                </td>
+            </tr>
+
+            <tr class="collapse" id="items-@order.Id">
+                <td colspan="5">
+                    <strong>Shipping:</strong> @order.ShippingAddress<br />
+                    <strong>Billing:</strong> @order.BillingAddress
+
+                    <table class="table table-sm mt-2">
+                        <thead>
+                            <tr>
+                                <th>Product</th>
+                                <th>Qty</th>
+                                <th>Price</th>
+                                <th>Subtotal</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in order.OrderItems)
+                            {
+                                <tr>
+                                    <td>@item.ProductName</td>
+                                    <td>@item.Quantity</td>
+                                    <td>@item.Price.ToString("C")</td>
+                                    <td>@(item.Quantity * item.Price)</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+<a asp-action="Index" asp-controller="AdminPanel" class="btn btn-secondary mt-3">
+    ← Back to Home
+</a>

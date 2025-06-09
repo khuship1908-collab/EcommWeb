@@ -1,0 +1,66 @@
+﻿@model Order
+
+@{
+    ViewData["Title"] = "Order Summary";
+}
+
+<div class="container my-5">
+    <div class="text-center mb-4">
+        <h2 class="text-success">🎉 Thank You for Your Order!</h2>
+        <p class="lead">Your order has been placed successfully.</p>
+    </div>
+
+    <div class="card mb-4 shadow">
+        <div class="card-header bg-primary text-white">
+            <h4 class="mb-0">Order Summary</h4>
+        </div>
+        <div class="card-body">
+            <div class="row mb-2">
+                <div class="col-md-6"><strong>Order ID:</strong> @Model.Id</div>
+                <div class="col-md-6"><strong>Order Date:</strong> @Model.OrderDate.ToString("g")</div>
+            </div>
+            <div class="row mb-2">
+                <div class="col-md-6"><strong>Shipping Address:</strong> @Model.ShippingAddress</div>
+                <div class="col-md-6"><strong>Billing Address:</strong> @Model.BillingAddress</div>
+            </div>
+            <div class="row mb-2">
+                <div class="col-md-6"><strong>Total Amount:</strong> <span class="text-success fw-bold">@Model.TotalAmount.ToString("C")</span></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow mb-4">
+        <div class="card-header bg-secondary text-white">
+            <h5 class="mb-0">Items in Your Order</h5>
+        </div>
+        <div class="card-body p-0">
+            <table class="table table-bordered m-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Product</th>
+                        <th>Qty</th>
+                        <th>Price</th>
+                        <th>Subtotal</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.OrderItems)
+                    {
+                        <tr>
+                            <td>@item.ProductName</td>
+                            <td>@item.Quantity</td>
+                            <td>@item.Price.ToString("C")</td>
+                            <td>@(item.Quantity * item.Price)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="text-center">
+        <a asp-action="Index" asp-controller="UserPanel" class="btn btn-outline-primary btn-lg">
+            🛍️ Continue Shopping
+        </a>
+    </div>
+</div>
